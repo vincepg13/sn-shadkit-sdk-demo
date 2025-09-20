@@ -1,0 +1,6 @@
+{
+  "name": "Shadkit SDK Demo",
+  "scope": "x_659318_sksdk",
+  "scopeId": "8afb2c93833b561025456429feaad892",
+  "tsconfigPath": "./src/server/tsconfig.json"
+}
