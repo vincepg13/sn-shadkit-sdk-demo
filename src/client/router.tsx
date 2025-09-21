@@ -18,7 +18,6 @@ export function makeRouter() {
         { index: true, element: <HomePage /> },
         { path: "table", element: <TablePage /> },
         { path: "form/table/:table/id/:id", element: <FormPage /> },
-        // { path: "form/table/:table/id/:id", element: <div>Form - Coming Soon!</div> },
         { path: "user", element: <UserPage /> },
         { path: "*", element: <NotFoundError /> },
       ],

@@ -7,8 +7,6 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { SnDataTableSkeleton } from "sn-shadcn-kit/loader";
 import { DataTable, SnFilter, resolveUpdater, getSortedQuery, SortingState, Updater } from "sn-shadcn-kit/table";
-// import { resolveUpdater, SortingState, getSortedQuery, SnDataTableSkeleton, SnFilter, DataTable, Updater } from "sn-shadcn-kit";
-
 
 //Static fields instead of loading a view
 const problemFields = [

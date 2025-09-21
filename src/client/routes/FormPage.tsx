@@ -1,6 +1,5 @@
 import { useParams } from "react-router";
 import { SnFormWrapper } from "sn-shadcn-kit/form";
-// import { SnFormWrapper } from "sn-shadcn-kit";
 
 export function FormPage() {
   const apis = {
@@ -11,7 +10,6 @@ export function FormPage() {
   const { table, id } = useParams();
   const apiUrl = `${apis.formData}/${table}/${id}?view=quick_load`;
 
-  //md:grid-cols-2
   return (
     <div className="flex flex-col items-center justify-center w-full h-full">
       <SnFormWrapper apis={{ ...apis, formData: apiUrl }} table={table} guid={id} />

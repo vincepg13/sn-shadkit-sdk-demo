@@ -2,7 +2,6 @@ import { useState } from "react";
 import { SnRow } from "sn-shadcn-kit/table";
 import { SnUserCard, SnGroupWrapper } from "sn-shadcn-kit/user";
 import { SnRecordPickerItem, SnRecordPicker } from "sn-shadcn-kit/standalone";
-// import { SnRow, SnRecordPickerItem, SnRecordPicker, SnUserCard, SnGroupWrapper } from "sn-shadcn-kit";
 
 function getImLink(member: SnRow, key: string) {
   const email = member?.[key]?.value;
@@ -12,8 +11,6 @@ function getImLink(member: SnRow, key: string) {
 export function UserPage() {
   const [user, setUser] = useState<SnRecordPickerItem[]>([]);
   const [group, setGroup] = useState<SnRecordPickerItem | null>(null);
-
-  console.log("Selected group: ", group);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mx-auto max-w-[900px]">
