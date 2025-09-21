@@ -1,11 +1,14 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable @servicenow/sdk-app-plugin/no-unsupported-node-builtins */
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { getTableRoutingData } from "@/lib/table-utils";
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { DataTable, SnDataTableSkeleton, SnFilter, SnTableUtils, SortingState, Updater } from "sn-shadcn-kit";
+import { getTableRoutingData } from "@/lib/table-utils";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { SnDataTableSkeleton } from "sn-shadcn-kit/loader";
+import { DataTable, SnFilter, resolveUpdater, getSortedQuery, SortingState, Updater } from "sn-shadcn-kit/table";
+// import { resolveUpdater, SortingState, getSortedQuery, SnDataTableSkeleton, SnFilter, DataTable, Updater } from "sn-shadcn-kit";
+
 
 //Static fields instead of loading a view
 const problemFields = [
@@ -41,7 +44,7 @@ export function TablePage() {
 
   //On page number or size change, update the URL params or set a new page size
   const handlePageChange = (updater: Updater<{ pageIndex: number; pageSize: number }>) => {
-    const newState = SnTableUtils.resolveUpdater(updater, { pageIndex: data.pageIndex, pageSize: data.pageSize });
+    const newState = resolveUpdater(updater, { pageIndex: data.pageIndex, pageSize: data.pageSize });
     if (newState.pageSize !== pageSize) setPageSize(newState.pageSize);
 
     const next = new URLSearchParams(sp);
@@ -51,8 +54,8 @@ export function TablePage() {
 
   //On sort change, update the URL params with the mapped query
   const handleSortChange = (updater: Updater<SortingState>) => {
-    const newSorting = SnTableUtils.resolveUpdater(updater, data.sorting);
-    const query = SnTableUtils.getSortedQuery(newSorting, data.query);
+    const newSorting = resolveUpdater(updater, data.sorting);
+    const query = getSortedQuery(newSorting, data.query);
 
     const next = new URLSearchParams(sp);
     next.set("query", query);

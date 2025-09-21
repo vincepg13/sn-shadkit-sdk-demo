@@ -1,13 +1,22 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable @servicenow/sdk-app-plugin/no-unsupported-node-builtins */
 import {
-  SnTableUtils,
-  SnTableApi,
+  getDefaultSortingFromQuery,
   DataTableColumnHeader,
   ColumnDef,
   SnRow,
   SnRowItem,
-} from "sn-shadcn-kit";
+  getTableRows,
+} from "sn-shadcn-kit/table";
+
+// import {
+//   getDefaultSortingFromQuery,
+//   getTableRows,
+//   ColumnDef,
+//   SnRow,
+//   SnRowItem,
+//   DataTableColumnHeader,
+// } from "sn-shadcn-kit";
 
 type SnFieldElement = { name: string; label: string };
 
@@ -22,7 +31,7 @@ export async function getTableRoutingData(
   const pageIndex = page ? page - 1 : 0;
   const offset = pageIndex * pageSize;
 
-  const sorting = SnTableUtils.getDefaultSortingFromQuery(query);
+  const sorting = getDefaultSortingFromQuery(query);
   if (!sorting.length) sorting.push({ id: "name", desc: false });
   let sortQuery = query || "ORDERBYname";
 
@@ -30,7 +39,6 @@ export async function getTableRoutingData(
 
   const fieldList = fields.map((field) => field.name);
 
-  const { getTableRows } = SnTableApi;
   const tableData = await getTableRows(table, sortQuery, fieldList.toString(), offset, pageSize, signal);
 
   const total = +(tableData.headers["x-total-count"] || 0);

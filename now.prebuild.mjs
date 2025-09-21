@@ -105,6 +105,22 @@ export default async ({ rootDir, config, fs, path, logger, registerExplicitId })
   const rollupOutput = await rollupBundle.write({
     dir: staticContentDir,
     sourcemap: true,
+    manualChunks(id) {
+      // Only consider external modules
+      if (!id.includes(`${path.sep}node_modules${path.sep}`)) return;
+
+      // Normalize for cross-platform path checks
+      const norm = id.split(path.sep).join("/");
+
+      // Group ALL TipTap + ProseMirror + lowlight into one chunk
+      if (
+        norm.includes("/node_modules/@tiptap/") ||
+        norm.includes("/node_modules/prosemirror-") ||
+        norm.includes("/node_modules/lowlight/")
+      ) {
+        return "tiptap";
+      }
+    },
   });
 
   // Print the build results

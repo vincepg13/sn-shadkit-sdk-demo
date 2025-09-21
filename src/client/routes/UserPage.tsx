@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { SnRecordPickerItem, SnRecordPicker, SnUserCard, SnGroupWrapper, SnRow } from "sn-shadcn-kit";
+import { SnRow } from "sn-shadcn-kit/table";
+import { SnUserCard, SnGroupWrapper } from "sn-shadcn-kit/user";
+import { SnRecordPickerItem, SnRecordPicker } from "sn-shadcn-kit/standalone";
+// import { SnRow, SnRecordPickerItem, SnRecordPicker, SnUserCard, SnGroupWrapper } from "sn-shadcn-kit";
 
 function getImLink(member: SnRow, key: string) {
   const email = member?.[key]?.value;
