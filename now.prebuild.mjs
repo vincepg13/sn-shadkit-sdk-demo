@@ -72,7 +72,12 @@ export default async ({ rootDir, config, fs, path, logger, registerExplicitId })
     input: path.join(clientDir, "**", "*.html"),
     plugins: [
       alias({
-        entries: [{ find: /^@\//, replacement: clientDir + "/" }],
+        entries: [
+          { find: /^@\//, replacement: clientDir + "/" },
+          // { find: "eslint-linter-browserify", replacement: await import.meta.resolve("eslint-linter-browserify") },
+          // { find: "@eslint/js", replacement: await import.meta.resolve("@eslint/js") },
+          // { find: "espree", replacement: await import.meta.resolve("espree") },
+        ],
       }),
       nodeResolve({
         browser: true,
@@ -80,6 +85,7 @@ export default async ({ rootDir, config, fs, path, logger, registerExplicitId })
         exportConditions: ["production", "browser", "module", "default"],
         extensions: [".mjs", ".js", ".jsx", ".ts", ".tsx", ".json"],
         jail: rootDir,
+        dedupe: ["eslint-linter-browserify", "@eslint/js", "espree"],
       }),
       url({
         include: ["**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.gif", "**/*.webp", "**/*.avif", "**/*.svg"],
@@ -104,7 +110,7 @@ export default async ({ rootDir, config, fs, path, logger, registerExplicitId })
 
   const rollupOutput = await rollupBundle.write({
     dir: staticContentDir,
-    sourcemap: true,
+    sourcemap: false,
     manualChunks(id) {
       // Only consider external modules
       if (!id.includes(`${path.sep}node_modules${path.sep}`)) return;
@@ -119,6 +125,24 @@ export default async ({ rootDir, config, fs, path, logger, registerExplicitId })
         norm.includes("/node_modules/lowlight/")
       ) {
         return "tiptap";
+      }
+
+      // Group all CodeMirror related modules into one chunk
+      if (
+        norm.includes("/node_modules/@codemirror/") ||
+        norm.includes("/node_modules/@uiw/codemirror") ||
+        norm.includes("/node_modules/@replit/codemirror-")
+      ) {
+        return "codemirror";
+      }
+
+      // Group all ESLint related modules into one chunk
+      if (
+        norm.includes("/node_modules/eslint-linter-browserify") ||
+        norm.includes("/node_modules/@eslint/js") ||
+        norm.includes("/node_modules/espree")
+      ) {
+        return "eslint";
       }
     },
   });

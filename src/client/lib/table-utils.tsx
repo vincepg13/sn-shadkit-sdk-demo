@@ -9,15 +9,6 @@ import {
   getTableRows,
 } from "sn-shadcn-kit/table";
 
-// import {
-//   getDefaultSortingFromQuery,
-//   getTableRows,
-//   ColumnDef,
-//   SnRow,
-//   SnRowItem,
-//   DataTableColumnHeader,
-// } from "sn-shadcn-kit";
-
 type SnFieldElement = { name: string; label: string };
 
 export async function getTableRoutingData(

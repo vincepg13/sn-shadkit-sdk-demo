@@ -29,6 +29,9 @@ export default function Layout() {
               <TabsTrigger value="user" asChild>
                 <Link to="/user">UI Demo</Link>
               </TabsTrigger>
+              <TabsTrigger value="script" asChild>
+                <Link to="/script">Script Demo</Link>
+              </TabsTrigger>
             </TabsList>
           </Tabs>
           <ThemeSwitch />
