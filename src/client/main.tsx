@@ -1,16 +1,16 @@
-import React from "react";
-import "./index.build.css";
-import { makeRouter } from "./router.tsx";
-import ReactDOM from "react-dom/client";
-import { RouterProvider } from "react-router";
-import { queryClient } from "./queryClient.ts";
-import { bootstrapApp } from "./lib/init-shadkit.ts";
-import { FontProvider } from "./context/font-context.tsx";
-import { ThemeProvider } from "./context/theme-context.tsx";
-import { QueryClientProvider } from "@tanstack/react-query";
+import React from 'react';
+import './index.build.css';
+import { makeRouter } from './router.tsx';
+import ReactDOM from 'react-dom/client';
+import { RouterProvider } from 'react-router';
+import { queryClient } from './queryClient.ts';
+import { bootstrapApp } from './lib/init-shadkit.ts';
+import { FontProvider } from './context/font-context.tsx';
+import { ThemeProvider } from './context/theme-context.tsx';
+import { QueryClientProvider } from '@tanstack/react-query';
 
 // eslint-disable-next-line no-restricted-globals
-const rootElement = document.getElementById("root");
+const rootElement = document.getElementById('root');
 
 async function main() {
   await bootstrapApp();

@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @servicenow/sdk-app-plugin/no-unsupported-node-builtins */
-import path from "path";
-import { defineConfig, loadEnv } from "vite";
-import react from "@vitejs/plugin-react";
-import tailwind from "@tailwindcss/vite";
-import { fileURLToPath } from "node:url";
+import path from 'path';
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwind from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Vite configuration for a ServiceNow build project. Only need development server
@@ -21,56 +21,64 @@ export default defineConfig(({ mode }) => {
   const devUrl = env.VITE_DEV_URL;
   const snCookie = env.VITE_SPOOF_COOKIE;
 
-  console.log("Vite Config - Dev URL:", devUrl);
+  console.log('Vite Config - Dev URL:', devUrl);
 
   const injectCookie = (proxy: any) => {
     // For HTTP(S) requests
-    proxy.on("proxyReq", (proxyReq: any) => {
-      if (snCookie) proxyReq.setHeader("Cookie", snCookie);
+    proxy.on('proxyReq', (proxyReq: any) => {
+      if (snCookie) proxyReq.setHeader('Cookie', snCookie);
     });
     // For WebSocket upgrade handshake
-    proxy.on("proxyReqWs", (proxyReq: any) => {
-      if (snCookie) proxyReq.setHeader("Cookie", snCookie);
+    proxy.on('proxyReqWs', (proxyReq: any) => {
+      if (snCookie) proxyReq.setHeader('Cookie', snCookie);
     });
   };
 
   return {
-    root: "src/client",
+    root: 'src/client',
     envDir: process.cwd(),
     plugins: [react(), tailwind()],
-    base: "./",
+    base: './',
     preview: { port: 5173 },
-    build: { outDir: "../../.vite-dist", emptyOutDir: true },
+    build: { outDir: '../../.vite-dist', emptyOutDir: true },
     publicDir: false,
     server: {
       proxy: {
-        "/api": {
+        '/api': {
           target: devUrl,
           changeOrigin: true,
           secure: false,
           configure: injectCookie,
         },
-        "/angular.do": {
+        '/angular.do': {
           target: devUrl,
           changeOrigin: true,
           secure: false,
           configure: injectCookie,
         },
-        "/sys_script.do": {
+        '/sys_script.do': {
           target: devUrl,
           changeOrigin: true,
           secure: false,
           configure: injectCookie,
+        },
+        '/amb': {
+          target: devUrl,
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          configure: injectCookie,
+          headers: { Origin: devUrl },
         },
       },
       fs: {
-        allow: [".."],
+        allow: ['..'],
       },
     },
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src/client"),
-        "./index.build.css": "./index.css",
+        '@': path.resolve(__dirname, './src/client'),
+        './index.build.css': './index.css',
       },
     },
   };
