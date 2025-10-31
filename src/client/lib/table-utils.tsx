@@ -1,5 +1,3 @@
-/* eslint-disable no-restricted-globals */
-/* eslint-disable @servicenow/sdk-app-plugin/no-unsupported-node-builtins */
 import {
   getDefaultSortingFromQuery,
   DataTableColumnHeader,
@@ -7,6 +5,8 @@ import {
   SnRow,
   SnRowItem,
   getTableRows,
+  fetchFieldsViaView,
+  fetchSchema,
 } from "sn-shadcn-kit/table";
 
 type SnFieldElement = { name: string; label: string };
@@ -16,11 +16,17 @@ export async function getTableRoutingData(
   page: number,
   pageSize: number,
   query: string,
-  fields: SnFieldElement[],
   signal: AbortSignal
 ) {
   const pageIndex = page ? page - 1 : 0;
   const offset = pageIndex * pageSize;
+
+  const fieldData = await fetchFieldsViaView(table, signal);
+  const schema = await fetchSchema(table, signal);
+  const fields = fieldData.fields.map(f => {
+      const label = schema.find((sf) => sf.name === f)?.label || f;
+      return { name: f, label };
+  });
 
   const sorting = getDefaultSortingFromQuery(query);
   if (!sorting.length) sorting.push({ id: "name", desc: false });
@@ -41,6 +47,7 @@ export async function getTableRoutingData(
     sorting,
     query,
     columns,
+    view: fieldData.targetView,
     pageCount: Math.ceil(total / pageSize),
     schema: fields,
     data: tableData.data.result,
