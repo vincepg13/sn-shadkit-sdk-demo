@@ -41,9 +41,14 @@ declare global {
             table: 'sys_ux_lib_asset';
             id: '530aed8ae3ce43cf80da955649e9e798';
           };
+          'x_659318_sksdk/codemirror-BAJpR_Xx': {
+            table: 'sys_ux_lib_asset';
+            id: '9e62304486fb4e9a8fb57ac7b61d075a';
+          };
           'x_659318_sksdk/codemirror-CKs0wl9R': {
             table: 'sys_ux_lib_asset';
             id: 'b0055c81ac9747eba189dde30dc5738b';
+            deleted: true;
           };
           'x_659318_sksdk/eslint-rG2XwU3C': {
             table: 'sys_ux_lib_asset';
@@ -53,9 +58,14 @@ declare global {
             table: 'sys_ux_lib_asset';
             id: 'e28189af8b9543229b2e83dd847eebb4';
           };
+          'x_659318_sksdk/form-C2J682VO': {
+            table: 'sys_ux_lib_asset';
+            id: '5981bb7cfd9d44fab3f6969a902f0188';
+          };
           'x_659318_sksdk/form-CobYEkOz': {
             table: 'sys_ux_lib_asset';
             id: '09144c1110f445609217f0dbb38c3f35';
+            deleted: true;
           };
           'x_659318_sksdk/html-BwV65uy1': {
             table: 'sys_ux_lib_asset';
@@ -76,6 +86,11 @@ declare global {
           'x_659318_sksdk/tiptap-CeUIgrml': {
             table: 'sys_ux_lib_asset';
             id: 'aa3bc37fb8514dca9758c37528462959';
+            deleted: true;
+          };
+          'x_659318_sksdk/tiptap-D1zjyusw': {
+            table: 'sys_ux_lib_asset';
+            id: 'f4a54502349f421bbbe7c713bb22aabe';
           };
         };
       }
