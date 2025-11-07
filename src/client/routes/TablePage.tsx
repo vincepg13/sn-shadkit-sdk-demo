@@ -1,9 +1,10 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable @servicenow/sdk-app-plugin/no-unsupported-node-builtins */
-import { useState } from 'react';
+import { Loader } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { getTableRoutingData } from '@/lib/table-utils';
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery, keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import {
   SnDataTableSkeleton,
@@ -13,19 +14,10 @@ import {
   getSortedQuery,
   SortingState,
   Updater,
+  SnPersonalise,
 } from 'sn-shadcn-kit/table';
 
 //Static fields instead of loading a view
-const problemFields = [
-  { name: 'number', label: 'Number' },
-  { name: 'short_description', label: 'Short Description' },
-  { name: 'state', label: 'State' },
-  { name: 'priority', label: 'Priority' },
-  { name: 'opened_by', label: 'Opened By' },
-  { name: 'assigned_to', label: 'Assigned To' },
-  { name: 'opened_at', label: 'Opened At' },
-];
-
 function extractOrder(query: string) {
   const match = query.match(/(ORDERBY(?:DESC)?[A-Za-z0-9_]+)(?=$|\^)/);
   return match ? match[1] : null;
@@ -35,21 +27,26 @@ function extractOrder(query: string) {
 export const tableQuery = (page: number, query: string, pageSize: number) => ({
   queryKey: ['tableData', page, query, pageSize],
   placeholderData: keepPreviousData,
-  queryFn: async ({ signal }) => await getTableRoutingData('problem', page, pageSize, query, problemFields, signal),
+  queryFn: async ({ signal }: { signal: AbortSignal }) =>
+    await getTableRoutingData('problem', page, pageSize, query, signal),
 });
 
 export function TablePage() {
+  const qc = useQueryClient();
   const [sp, setSp] = useSearchParams();
-  const page = Number(sp.get('page') || 1);
+  const [hidden, setHidden] = useState(true);
   const [pageSize, setPageSize] = useState(10);
+
+  const page = Number(sp.get('page') || 1);
   const query = sp.get('query') || 'ORDERBYDESCopened_at';
+  const builderHostRef = useRef<HTMLDivElement | null>(null);
 
   //Execute the query
-  const { data, isLoading } = useQuery(tableQuery(page, query, pageSize));
+  const { data, isLoading, isFetching } = useQuery(tableQuery(page, query, pageSize));
 
   //On page number or size change, update the URL params or set a new page size
   const handlePageChange = (updater: Updater<{ pageIndex: number; pageSize: number }>) => {
-    const newState = resolveUpdater(updater, { pageIndex: data.pageIndex, pageSize: data.pageSize });
+    const newState = resolveUpdater(updater, { pageIndex: data!.pageIndex, pageSize: data!.pageSize });
     if (newState.pageSize !== pageSize) setPageSize(newState.pageSize);
 
     const next = new URLSearchParams(sp);
@@ -59,8 +56,8 @@ export function TablePage() {
 
   //On sort change, update the URL params with the mapped query
   const handleSortChange = (updater: Updater<SortingState>) => {
-    const newSorting = resolveUpdater(updater, data.sorting);
-    const query = getSortedQuery(newSorting, data.query);
+    const newSorting = resolveUpdater(updater, data!.sorting);
+    const query = getSortedQuery(newSorting, data!.query);
 
     const next = new URLSearchParams(sp);
     next.set('query', query);
@@ -95,15 +92,39 @@ export function TablePage() {
           </p>
           <p>
             The page also makes use of the <span className="font-semibold">SnFilter</span> component which can build
-            encoded queries.
+            encoded queries, and the <span className="font-semibold">SnPersonalise</span> component to allow
+            users to personalise their view.
           </p>
         </AlertDescription>
       </Alert>
-      {isLoading ? (
-        <SnDataTableSkeleton rowCount={10} columnCount={7} />
-      ) : (
+      {isLoading && <SnDataTableSkeleton rowCount={10} columnCount={7} />}
+      {data && (
         <div className="flex flex-col gap-2">
-          <SnFilter table="problem" encodedQuery={filterQuery} onQueryBuilt={handleQueryChange} />
+          <div className="flex gap-2 items-center justify-between">
+            <div className="flex-1">
+              <SnFilter
+                table="problem"
+                encodedQuery={filterQuery}
+                onQueryBuilt={handleQueryChange}
+                onToggle={() => setHidden(!hidden)}
+                builderPortalTarget={builderHostRef.current}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              {isFetching && <Loader className="animate-spin" />}
+              <SnPersonalise
+                lmEndpoint="/api/659318/react_form/list_mechanic"
+                table="problem"
+                onChange={() => {
+                  console.log('Personalisation changed');
+                  qc.invalidateQueries({ queryKey: ['tableData'] });
+                }}
+              />
+            </div>
+          </div>
+
+          <div ref={builderHostRef} className={hidden ? 'hidden' : 'block'}></div>
+
           <DataTable
             pageIndex={data.pageIndex}
             pageSize={pageSize}
